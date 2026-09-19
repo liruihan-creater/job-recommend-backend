@@ -4,6 +4,7 @@ from flask_cors import CORS
 
 app = Flask(__name__)
 CORS(app)   # 允许所有跨域请求（开发环境推荐）
+VALID_STUDENT_IDS = {"S001", "S002", "S003"}  # 后续可改为数据库查询
 
 # ---------- 模拟差距分析（纯数据，无绘图） ----------
 def analyze_gap(student_id, job_name):
@@ -50,6 +51,12 @@ def hello():
 
 @app.route('/api/analyze_gap/<student_id>/<job_name>')
 def gap_api(student_id, job_name):
+    # 增加参数校验
+    if not student_id or student_id.strip() == "" or student_id.upper() == "NULL":
+        return jsonify({"error": "学号不能为空或非法"}), 400
+    if student_id not in VALID_STUDENT_IDS:
+        return jsonify({"error": f"学号 {student_id} 不存在"}), 404
+
     try:
         data = analyze_gap(student_id, job_name)
         return jsonify(data)
@@ -59,13 +66,26 @@ def gap_api(student_id, job_name):
 
 @app.route('/api/recommend_path/<student_id>/<job_name>')
 def path_api(student_id, job_name):
+    # 增加参数校验
+    if not student_id or student_id.strip() == "" or student_id.upper() == "NULL":
+        return jsonify({"error": "学号不能为空或非法"}), 400
+    if student_id not in VALID_STUDENT_IDS:
+        return jsonify({"error": f"学号 {student_id} 不存在"}), 404
+
     data = recommend_path(student_id, job_name)
     return jsonify(data)
 
 @app.route('/api/analyze')
 def analyze():
     student_id = request.args.get('student_id')
-    job_name = request.args.get('job_name')    
+    job_name = request.args.get('job_name')
+
+    # 增加参数校验
+    if not student_id or student_id.strip() == "" or student_id.upper() == "NULL":
+        return jsonify({"error": "学号不能为空或非法"}), 400
+    if student_id not in VALID_STUDENT_IDS:
+        return jsonify({"error": f"学号 {student_id} 不存在"}), 404
+
     result = analyze_gap(student_id, job_name)
     return jsonify(result)
 
@@ -73,6 +93,13 @@ def analyze():
 def recommend():
     student_id = request.args.get('student_id')
     job_name = request.args.get('job_name')
+
+    # 增加参数校验
+    if not student_id or student_id.strip() == "" or student_id.upper() == "NULL":
+        return jsonify({"error": "学号不能为空或非法"}), 400
+    if student_id not in VALID_STUDENT_IDS:
+        return jsonify({"error": f"学号 {student_id} 不存在"}), 404
+
     result = recommend_path(student_id, job_name)
     return jsonify(result)
 
